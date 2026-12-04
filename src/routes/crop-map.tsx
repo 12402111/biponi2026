@@ -9,6 +9,7 @@ import { availableQty, personName } from "../lib/market";
 import { areaListings, bnNumber, crops, demoYield, heatLevel, quantityTotals, type AnalysisMode, type CropId } from "../lib/crop-analysis";
 import { SatelliteMap } from "../components/satellite-map";
 import geography from "../data/bangladesh-map.json";
+import seedlingIcon from "../assets/seedling-icon.png.asset.json";
 
 export const Route = createFileRoute("/crop-map")({
   head: () => ({ meta: [
@@ -66,7 +67,7 @@ function CropMap() {
       <div className="flex flex-wrap items-center gap-2"><LanguageSelect /><Button variant="outline" asChild><Link to="/"><ArrowLeft />{t("বাজারে ফিরুন")}</Link></Button></div>
     </div></header>
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 flex items-center gap-2 text-sm text-primary"><Map className="size-4" />{t("কৃষি বিশ্লেষণ / বাংলাদেশ")}</p><h1 className="text-3xl font-bold sm:text-4xl">{t("ফসল মানচিত্র")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("৬৪ জেলা · ফসলের প্রাপ্যতা ও উৎপাদনশীলতা")}</p></div><span className="rounded border border-accent bg-accent/40 px-3 py-2 text-xs text-accent-foreground">{t("নমুনা তথ্য · বাস্তব কৃষি পরিসংখ্যান নয়")}</span></div>
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4"><div><p className="mb-2 flex items-center gap-2 text-sm text-primary"><Map className="size-4" />{t("কৃষি বিশ্লেষণ / বাংলাদেশ")}</p><h1 className="flex items-center gap-3 text-3xl font-bold sm:text-4xl"><img src={seedlingIcon.url} alt="" className="size-12 shrink-0 object-contain sm:size-14" />{t("ফসল মানচিত্র")}</h1><p className="mt-2 text-sm text-muted-foreground">{t("৬৪ জেলা · ফসলের প্রাপ্যতা ও উৎপাদনশীলতা")}</p></div><span className="rounded border border-accent bg-accent/40 px-3 py-2 text-xs text-accent-foreground">{t("নমুনা তথ্য · বাস্তব কৃষি পরিসংখ্যান নয়")}</span></div>
       <div className="mb-5 flex flex-wrap gap-2" aria-label={t("ফসল নির্বাচন")}>{crops.map(c => <Button key={c.id} size="sm" variant={crop === c.id ? "default" : "outline"} aria-pressed={crop === c.id} onClick={() => setCrop(c.id)}>{c.id === "rice" || c.id === "wheat" ? <Wheat /> : <Sprout />}{t(c.bn)}</Button>)}</div>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-y py-3"><div className="flex flex-wrap gap-2">{([ ["history", "২০২৫ · নমুনা ফলন"], ["available", "বর্তমান প্রাপ্যতা"], ["sales", "নিশ্চিত লেনদেন"] ] as const).map(([value,label]) => <Button key={value} size="sm" variant={mode === value ? "secondary" : "ghost"} aria-pressed={mode === value} onClick={() => setMode(value)}>{t(label)}</Button>)}</div><p className="text-sm font-medium">{t(mode === "history" ? "একক: টন / হেক্টর" : `সারা দেশ: ${amountText(total ?? {})}`)}</p></div>
       <TransformWrapper minScale={1} maxScale={32} limitToBounds centerOnInit wheel={{ step: .12 }} doubleClick={{ mode: "zoomIn", step: .7 }} pinch={{ step: 6 }}>
