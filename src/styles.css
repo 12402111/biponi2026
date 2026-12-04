@@ -201,3 +201,14 @@ progress::-moz-progress-bar { background: var(--primary); }
 .map-select:focus { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media (max-width: 640px) { .map-surface { height: 480px; } }
 @media (prefers-reduced-motion: reduce) { .map-region { transition: none; } }
+
+.map-terrain { background: radial-gradient(ellipse at 40% 30%, #1f3d44, #14282c 70%); }
+.map-terrain .map-region { fill-opacity: .55; mix-blend-mode: multiply; stroke: #1E3F20; }
+.map-terrain .heat-0 { fill-opacity: 0; }
+.map-terrain .map-dimmed { opacity: .45; }
+.map-terrain .map-sea-label { fill: #9fc3c4; }
+.map-pin circle { stroke: #fff; stroke-width: .35; }
+.map-pin text { font-size: 1.6px; fill: #fff; paint-order: stroke; stroke: #1b333a; stroke-width: .4px; pointer-events: none; }
+.map-pin-town circle { fill: #b8401f; }
+.map-pin-village circle { fill: #2D5A27; }
+.map-pin-village text { font-size: 1.2px; }

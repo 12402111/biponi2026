@@ -11,7 +11,7 @@
 - [x] Verify mobile/desktop map and request publishing (deployment scheduled).
 - [x] Add complete English/Bangla language selection across marketplace, map, and assistant.
 - [x] Expand demo crop posts and trade volumes across all 64 districts with local filters.
-- [ ] Add deeper zoom and olive/yellow-green illustrative terrain relief with local place distinctions.
+- [x] Add deeper zoom and olive/yellow-green illustrative terrain relief with local place distinctions.
 - [x] Add visible সহচরী label and clear, inclusive স্বাগতম browser speech (recording declined).
 - [x] Verify language switching, trading, map navigation, and mobile layout.
 - [ ] Keep the chosen language after a page reload.
