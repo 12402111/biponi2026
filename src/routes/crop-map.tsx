@@ -1,12 +1,13 @@
 import { useLanguage, LanguageSelect } from '../components/language-context';
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { ArrowLeft, ArrowUpRight, ChevronRight, Map, Minus, Mountain, Plus, RotateCcw, Sprout, Wheat } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ChevronRight, Map, Minus, Plus, RotateCcw, Sprout, Wheat } from "lucide-react";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import { Button } from "../components/ui/button";
 import { useMarket } from "../components/market-context";
 import { availableQty, personName } from "../lib/market";
 import { areaListings, bnNumber, crops, demoYield, heatLevel, quantityTotals, type AnalysisMode, type CropId } from "../lib/crop-analysis";
+import { SatelliteMap } from "../components/satellite-map";
 import geography from "../data/bangladesh-map.json";
 
 export const Route = createFileRoute("/crop-map")({
@@ -34,7 +35,8 @@ function CropMap() {
   const [unionId, setUnionId] = useState("");
   const [village, setVillage] = useState("");
   const [hover, setHover] = useState("");
-  const [terrain, setTerrain] = useState(true);
+  const [view, setView] = useState<"map" | "satellite">("map");
+  const [satHeat, setSatHeat] = useState(true);
   const district = geography.districts.find(d => d.id === districtId);
   const local = geography.upazilas.find(u => u.id === localId);
   const locals = geography.upazilas.filter(u => u.district === districtId);
@@ -72,17 +74,14 @@ function CropMap() {
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
             <section className="min-w-0">
               <div className="mb-3 flex flex-wrap items-center gap-2 text-sm"><Button size="sm" variant="ghost" onClick={() => { chooseDistrict(""); resetTransform(); }}>{t("বাংলাদেশ")}</Button>{district && <><ChevronRight className="size-4" /><Button size="sm" variant="ghost" onClick={() => { setLocalId(""); setUnionId(""); setVillage(""); zoomToElement(`district-${district.id}`, 3); }}>{t(district.bn)}</Button></>}{local && <><ChevronRight className="size-4" /><span>{t(local.bn)}</span></>}</div>
-              <div className={`map-surface relative overflow-hidden rounded-lg border bg-map-water ${terrain ? "map-terrain" : ""}`}>
-                <div className="absolute left-3 top-3 z-10 max-w-[65%] rounded bg-card/95 px-3 py-2 text-xs"><b>{t(cropName)}</b><p className="mt-1 text-muted-foreground">{t(mode === "history" ? "২০২৫ · নমুনা ফলন" : mode === "sales" ? "এই ডেমোর নিশ্চিত লেনদেন" : "বর্তমান পোস্টের অবশিষ্ট পরিমাণ")}</p></div>
-                <div className="absolute right-3 top-3 z-10 flex flex-col gap-1">{[{icon:Plus,label:"বড় করুন",action:() => zoomIn()},{icon:Minus,label:"ছোট করুন",action:() => zoomOut()},{icon:Mountain,label:terrain ? "সমতল মানচিত্র" : "৩ডি ভূপ্রকৃতি",action:() => setTerrain(v => !v)},{icon:RotateCcw,label:"পুরো বাংলাদেশ",action:() => { chooseDistrict(""); resetTransform(); }}].map(({icon:Icon,label,action}) => <Button key={label} size="icon" variant="outline" className="bg-card" aria-label={t(label)} aria-pressed={label.includes("সমতল")} title={t(label)} onClick={action}><Icon /></Button>)}</div>
+              <div className={`map-surface relative overflow-hidden rounded-lg border bg-map-water `}>
+                <div className="absolute left-3 top-3 z-[1000] max-w-[65%] rounded bg-card/95 px-3 py-2 text-xs"><b>{t(cropName)}</b><p className="mt-1 text-muted-foreground">{t(mode === "history" ? "২০২৫ · নমুনা ফলন" : mode === "sales" ? "এই ডেমোর নিশ্চিত লেনদেন" : "বর্তমান পোস্টের অবশিষ্ট পরিমাণ")}</p></div>
+                <div className="absolute bottom-3 right-3 z-[1000] flex gap-1 rounded bg-card/95 p-1">{([["map","২ডি মানচিত্র"],["satellite","স্যাটেলাইট"]] as const).map(([v,l]) => <Button key={v} size="sm" variant={view === v ? "default" : "ghost"} aria-pressed={view === v} onClick={() => setView(v)}>{t(l)}</Button>)}{view === "satellite" && <Button size="sm" variant={satHeat ? "secondary" : "ghost"} aria-pressed={satHeat} onClick={() => setSatHeat(v => !v)}>{t("হিট স্তর")}</Button>}</div>
+                {view === "satellite" ? <SatelliteMap showHeat={satHeat} focus={local?.center ?? district?.center} onSelect={id => district ? (setLocalId(id), setUnionId(""), setVillage("")) : chooseDistrict(id)} points={(district ? localMetrics.map(u => ({ id: u.id, label: u.bn, center: u.center, heat: heatLevel(u.value, localMax), tip: t(u.bn) })) : metrics.map(d => ({ id: d.id, label: d.bn, center: d.center, heat: heatLevel(d.value, max), tip: t(d.bn) })))} /> : <>
+                <div className="absolute right-3 top-3 z-10 flex flex-col gap-1">{[{icon:Plus,label:"বড় করুন",action:() => zoomIn()},{icon:Minus,label:"ছোট করুন",action:() => zoomOut()},{icon:RotateCcw,label:"পুরো বাংলাদেশ",action:() => { chooseDistrict(""); resetTransform(); }}].map(({icon:Icon,label,action}) => <Button key={label} size="icon" variant="outline" className="bg-card" aria-label={t(label)} title={t(label)} onClick={action}><Icon /></Button>)}</div>
                 <TransformComponent wrapperClass="map-viewport" contentClass="map-content">
                   <svg viewBox="-15 -10 740 1000" className="map-svg" aria-label={t("বাংলাদেশের জেলা ও উপজেলার ফসল মানচিত্র")}>
-                    <defs>
-                      <pattern id="fields" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(28)"><rect width="9" height="9" fill="#8A9A5B" /><rect width="5" height="9" fill="#939A62" /><rect x="5" width="1.5" height="9" fill="#7C9445" /><circle cx="7.5" cy="3" r=".9" fill="#2D5A27" opacity=".7" /></pattern>
-                      <filter id="relief" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="4" seed="7" result="n" /><feDiffuseLighting in="n" surfaceScale="3.2" lightingColor="#fff6dc" result="l"><feDistantLight azimuth="315" elevation="42" /></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="lit" /><feBlend in="SourceGraphic" in2="lit" mode="multiply" /></filter>
-                      <filter id="lift" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="2.5" dy="4" stdDeviation="2.5" floodColor="#0b1d20" floodOpacity=".55" /></filter>
-                    </defs>
-                    {terrain && <g filter="url(#lift)" aria-hidden="true"><g filter="url(#relief)">{geography.districts.map(d => <path key={d.id} d={d.path} fill="url(#fields)" />)}</g></g>}
+                    
                     {metrics.map(d => <path id={`district-${d.id}`} key={d.id} d={d.path} className={`map-region heat-${heatLevel(d.value,max)} ${districtId && districtId !== d.id ? "map-dimmed" : ""} ${districtId === d.id ? "map-selected" : ""}`} role="button" tabIndex={0} aria-label={t(`${d.bn} জেলা`)} onMouseEnter={() => setHover(`${d.bn} · ${mode === "history" ? bnNumber(d.value) + " টন/হেক্টর (নমুনা)" : amountText(d.totals)}`)} onMouseLeave={() => setHover("")} onClick={() => { chooseDistrict(d.id); zoomToElement(`district-${d.id}`,3); }} onKeyDown={e => { if(e.key === "Enter" || e.key === " ") { e.preventDefault(); chooseDistrict(d.id); zoomToElement(`district-${d.id}`,3); } }}><title>{`${t(d.bn)}: ${t(bnNumber(d.value))} ${t(mode === "history" ? "টন/হেক্টর — নমুনা" : "টন")}`}</title></path>)}
                     {district && localMetrics.map(u => <path id={`local-${u.id}`} key={u.id} d={u.path} className={`map-region map-local heat-${heatLevel(u.value,localMax)} ${localId === u.id ? "map-selected" : ""}`} role="button" tabIndex={0} aria-label={t(`${u.bn} উপজেলা`)} onClick={() => { setLocalId(u.id); setUnionId(""); setVillage(""); zoomToElement(`local-${u.id}`,10); }} onKeyDown={e => { if(e.key === "Enter") { setLocalId(u.id); setUnionId(""); setVillage(""); zoomToElement(`local-${u.id}`,10); } }}><title>{`${t(u.bn)} · ${t(bnNumber(u.value))} ${t(mode === "history" ? "টন/হেক্টর — নমুনা" : "টন")}`}</title></path>)}
                     {(district ? localMetrics : metrics).map(d => <text key={d.id} x={d.center[0]} y={d.center[1]} textAnchor="middle" className={district ? "map-label map-label-local" : "map-label"}>{t(d.bn)}</text>)}
@@ -93,6 +92,7 @@ function CropMap() {
                     <text x="280" y="915" className="map-sea-label" textAnchor="middle">{t("বঙ্গোপসাগর")}</text>
                   </svg>
                 </TransformComponent>
+                </>}
                 {hover && <p className="pointer-events-none absolute bottom-3 left-3 right-3 rounded bg-card/95 p-2 text-center text-xs" role="status">{t(hover)}</p>}
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">{["তথ্য নেই / শূন্য", "অতি কম", "কম", "মাঝারি", "বেশি", "সর্বাধিক"].map((label,i) => <span key={label} className="flex items-center gap-1.5"><i className={`heat-swatch heat-${i}`} />{t(label)}</span>)}</div>

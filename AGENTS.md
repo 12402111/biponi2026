@@ -35,3 +35,4 @@ use the editor.
 - Share in-memory marketplace state through the root MarketProvider so map navigation preserves posts and role selection without persistence.
 - Keep crop analytics pure in src/lib/crop-analysis.ts, separate mass units from item counts, and never present demo yield as measured soil suitability.
 - Use bundled geoBoundaries district/local polygons and Bangladesh Geocode names for the map; union/village filters are names only because no verified boundaries are supplied.
+- Crop map satellite view uses keyless Esri World Imagery via Leaflet in src/components/satellite-map.tsx; markers convert SVG centers to lat/lng with an approximate linear fit.
