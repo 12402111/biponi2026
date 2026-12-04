@@ -23,8 +23,10 @@ describe("Crop map analysis", () => {
     expect(heatLevel(10, 100)).toBe(1);
   });
   it("matches the marketplace's Bogura potatoes and Bangla district aliases", () => {
-    expect(areaListings(initialListings, "potato", "Bogra", "বগুড়া").map(l => l.id)).toEqual(["2", "7"]);
-    expect(quantityTotals(areaListings(initialListings, "potato", "Bogura", "বগুড়া"))["ton"]).toBeCloseTo(6.1);
+    const ids = areaListings(initialListings, "potato", "Bogra", "বগুড়া").map(l => l.id);
+    expect(ids).toEqual(expect.arrayContaining(["2", "7"]));
+    expect(ids.filter(id => id.startsWith("demo-"))).toHaveLength(3);
+    expect(quantityTotals(areaListings(initialListings, "potato", "Bogura", "বগুড়া"))["ton"]).toBeCloseTo(12.17);
   });
   it("subtracts confirmed offers and keeps pieces separate from tons", () => {
     const cauliflower = initialListings.filter(l => l.id === "5");

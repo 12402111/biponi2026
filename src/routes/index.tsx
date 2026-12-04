@@ -148,6 +148,7 @@ function DriverView({ listings, me, update }: { listings: Listing[]; me: Person;
   const { t, language } = useLanguage();
   const [tab, setTab] = useState("all");
   const [fares, setFares] = useState<Record<string, string>>({});
+  const [visible, setVisible] = useState(24);
   const jobs = listings.flatMap((l) => l.offers.filter((o) => o.status === "accepted" && o.delivery).map((o) => ({ l, o })));
   const shown = jobs.filter(({ o }) => tab === "all" || o.delivery?.driverId === me.id || o.delivery?.fares.some((f) => f.driverId === me.id));
   return <div className="space-y-5"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-2xl font-semibold">{t("Harvest delivery board")}</h2><div className="flex gap-2"><Button variant={tab === "all" ? "default" : "outline"} onClick={() => setTab("all")}><Truck />{t("All deliveries")}</Button><Button variant={tab === "mine" ? "default" : "outline"} onClick={() => setTab("mine")}><Check />{t("My proposals")}</Button></div></div>

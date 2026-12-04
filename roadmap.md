@@ -9,8 +9,10 @@
 - [x] Add Bangla crop map with district/upazila navigation, 11 crops, availability and dummy previous-year yield.
 - [x] Connect map selections to current marketplace posts and test both roles.
 - [x] Verify mobile/desktop map and request publishing (deployment scheduled).
-- [ ] Add complete English/Bangla language selection across marketplace, map, and assistant.
-- [ ] Expand demo crop posts and trade volumes across all 64 districts with local filters.
+- [x] Add complete English/Bangla language selection across marketplace, map, and assistant.
+- [x] Expand demo crop posts and trade volumes across all 64 districts with local filters.
 - [ ] Add deeper zoom and olive/yellow-green illustrative terrain relief with local place distinctions.
-- [ ] Add visible সহচরী label and clear, inclusive স্বাগতম browser speech (recording declined).
-- [ ] Verify language switching, trading, map navigation, and mobile layout.
+- [x] Add visible সহচরী label and clear, inclusive স্বাগতম browser speech (recording declined).
+- [x] Verify language switching, trading, map navigation, and mobile layout.
+- [ ] Keep the chosen language after a page reload.
+- [ ] Clear the crop map's server/client render warning.
