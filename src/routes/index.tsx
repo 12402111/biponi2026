@@ -51,8 +51,8 @@ function Index() {
       </div>
     </section>
     <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-      {!me && <AuthPanel />}
-      {me && <>
+      {!demoMode && <LiveHome listings={listings} me={me} update={update} add={(l) => setListings((ls) => [l, ...ls])} />}
+      {demoMode && me && <>
       {role === "buyer" && <BuyerView key={me.id} listings={listings} me={me} update={update} />}
       {role === "farmer" && <FarmerView key={me.id} listings={listings} me={me} update={update} add={(l) => setListings((ls) => [l, ...ls])} />}
       {role === "driver" && <DriverView key={me.id} listings={listings} me={me} update={update} />}
@@ -60,6 +60,38 @@ function Index() {
     </main>
     <footer className="mt-8 border-t"><div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-5 text-xs text-muted-foreground sm:px-6"><span className="flex items-center gap-2"><Sprout className="size-4 text-primary" />{t("Biponi · Fair farm prices, zero middlemen")}</span><span>{t("Demo data · Changes reset on refresh · Delivery location is simulated")}</span></div></footer>
     <VoiceAssistant key={role} role={role} />
+  </div>;
+}
+
+function LiveHome({ listings, me, update, add }: { listings: Listing[]; me: Person | undefined; update: UpdateFn; add: (l: Listing) => void }) {
+  const { t } = useLanguage();
+  const [tab, setTab] = useState<"market" | "mine">("market");
+  const [authOpen, setAuthOpen] = useState(false);
+  const mineLabel = me?.role === "farmer" ? "My farm" : me?.role === "driver" ? "Delivery board" : "My requests";
+  return <div className="space-y-6">
+    <div className="flex flex-wrap gap-2">
+      <Button variant={tab === "market" ? "default" : "outline"} onClick={() => setTab("market")}><ShoppingBasket />{t("Marketplace")}</Button>
+      {me ? <Button variant={tab === "mine" ? "default" : "outline"} onClick={() => setTab("mine")}>{me.role === "farmer" ? <Sprout /> : me.role === "driver" ? <Truck /> : <Package />}{t(mineLabel)}</Button>
+        : <Button variant="secondary" onClick={() => setAuthOpen(true)}><Users />{t("Log in or sign up")}</Button>}
+    </div>
+    {tab === "market" || !me ? (me?.role === "buyer" ? <BuyerView key={me.id} listings={listings} me={me} update={update} /> : <PublicMarket listings={listings} me={me} update={update} onAuth={() => setAuthOpen(true)} />)
+      : me.role === "farmer" ? <FarmerView key={me.id} listings={listings} me={me} update={update} add={add} />
+      : me.role === "driver" ? <DriverView key={me.id} listings={listings} me={me} update={update} />
+      : <BuyerView key={me.id} listings={listings} me={me} update={update} />}
+    <Dialog open={authOpen && !me} onOpenChange={setAuthOpen}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl"><DialogHeader><DialogTitle>{t("Log in or sign up")}</DialogTitle><DialogDescription>{t("Farmers, buyers and drivers use the same marketplace.")}</DialogDescription></DialogHeader><AuthPanel /></DialogContent></Dialog>
+  </div>;
+}
+
+function PublicMarket({ listings, me, update, onAuth }: { listings: Listing[]; me: Person | undefined; update: UpdateFn; onAuth: () => void }) {
+  const { t } = useLanguage();
+  const [query, setQuery] = useState("");
+  const [visible, setVisible] = useState(24);
+  const shown = listings.filter((l) => `${l.crop} ${l.location} ${t(l.crop)} ${t(l.location)}`.toLowerCase().includes(query.toLowerCase()));
+  return <div className="space-y-5">
+    <div className="flex flex-wrap items-end justify-between gap-3"><h2 className="font-display text-2xl font-semibold">{t("From the fields")}</h2><label className="relative w-full sm:w-72"><Search className="absolute left-3 top-2.5 size-4 text-muted-foreground" /><input aria-label={t("Search crops or districts")} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("Search crops or districts…")} className={`${field} pl-9`} /></label></div>
+    <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{shown.slice(0, visible).map((l) => <CropCard key={l.id} listing={l}>{me ? <Thread listing={l} me={me} update={update} /> : <Button className="w-full" onClick={onAuth}><ShoppingBasket />{t("Log in to make an offer")}</Button>}</CropCard>)}</div>
+    {shown.length > visible && <div className="flex justify-center border-t pt-4"><Button variant="outline" onClick={() => setVisible((v) => v + 24)}>{t("Load more posts")}</Button></div>}
+    {shown.length === 0 && <p className="py-12 text-center text-muted-foreground">{t("No harvests posted yet. Sign up as a farmer to post the first one.")}</p>}
   </div>;
 }
 
