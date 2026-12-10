@@ -14,5 +14,6 @@
 - [x] Add deeper zoom and olive/yellow-green illustrative terrain relief with local place distinctions.
 - [x] Add visible সহচরী label and clear, inclusive স্বাগতম browser speech (recording declined).
 - [x] Verify language switching, trading, map navigation, and mobile layout.
+- [x] Add sign up / log in for all three roles with a Judge demo mode toggle (accounts reset on reload until Lovable Cloud is added).
 - [ ] Keep the chosen language after a page reload.
 - [ ] Clear the crop map's server/client render warning.
