@@ -36,19 +36,7 @@ export function CropCard({ listing: l, children }: { listing: Listing; children:
   </article>;
 }
 
-export function Thread({ listing: l, me, update }: { listing: Listing; me: Person; update: UpdateFn }) {
-  const { t, language } = useLanguage();
-  const [open, setOpen] = useState(false);
-  const [text, setText] = useState("");
-  function send(e: FormEvent) {
-    e.preventDefault(); if (!text.trim()) return;
-    update(l.id, (x) => ({ ...x, messages: [...x.messages, { from: me.name, role: me.role, text: text.trim() }] })); setText("");
-  }
-  return <div className="border-t pt-2">
-    <Button variant="ghost" size="sm" className="w-full justify-start px-0 text-muted-foreground" onClick={() => setOpen(!open)} aria-expanded={open}><MessageCircle />{t("Discussion · ")}{t(l.messages.length)}</Button>
-    {open && <div className="space-y-2 pt-2"><div className="max-h-48 space-y-2 overflow-y-auto">{l.messages.map((m, i) => <div key={i} className="rounded bg-muted p-2 text-xs leading-relaxed"><b>{t(m.from)}</b><p>{t(m.text)}{t(m.price ? ` · ${money(m.price)}` : "")}</p></div>)}{l.messages.length === 0 && <p className="text-xs text-muted-foreground">{t("No replies yet.")}</p>}</div><form onSubmit={send} className="flex gap-2"><input aria-label={t(`Reply about ${l.crop}`)} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("Write a reply…")} className={field} /><Button type="submit" size="icon" title={t("Send reply")} aria-label={t("Send reply")}><Send /></Button></form></div>}
-  </div>;
-}
+export { Thread } from "./chat-dialog";
 
 export function GroupFields({ role, me, members, setMembers, unit }: { role: Role; me: Person; members: Member[]; setMembers: (members: Member[]) => void; unit: string }) {
   const { t, language } = useLanguage();

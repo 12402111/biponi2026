@@ -5,6 +5,7 @@ import { ArrowRight, Check, FlaskConical, Leaf, MapPin, Package, Search, Shoppin
 import { useMarket } from "../components/market-context";
 import { Button } from "../components/ui/button";
 import { ApprovalButtons, CropCard, GroupFields, PostCrop, Status, Thread, field, money, type UpdateFn } from "../components/market-ui";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "../components/ui/dialog";
 import { AuthPanel } from "../components/auth-panel";
 import { VoiceAssistant } from "../components/voice-assistant";
 import tractorIcon from "../assets/tractor-icon.png.asset.json";
@@ -107,11 +108,11 @@ function PurchaseForm({ listing: l, me, update }: { listing: Listing; me: Person
   return <div className="space-y-2">
     <Button className="w-full" disabled={remaining <= 0} onClick={() => { setMode(mode === "buy" ? null : "buy"); setNotice(""); }}><ShoppingBasket />{t(remaining <= 0 ? "Sold out" : "Make an offer")}<ArrowRight className="ml-auto" /></Button>
     <div className="grid grid-cols-2 gap-2"><Button variant="outline" size="sm" disabled={remaining <= 0} onClick={() => { setMode(mode === "group" ? null : "group"); setNotice(""); }}><Users />{t("Group buy")}</Button><Button variant="outline" size="sm" disabled={remaining <= 0} onClick={() => { setMode(mode === "sample" ? null : "sample"); setNotice(""); }}><FlaskConical />{t("Ask for sample")}</Button></div>
-    {mode && <form onSubmit={submit} className="space-y-3 border-t pt-3"><p className="text-sm font-semibold">{t(mode === "group" ? "Buy together" : mode === "sample" ? "Request a crop sample" : "Your purchase offer")}</p>
+    <Dialog open={mode !== null} onOpenChange={(o) => { if (!o) setMode(null); }}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md"><DialogHeader><div className="flex items-center gap-3"><img src={l.image} alt="" className="size-14 rounded-md object-cover" /><div className="text-left"><DialogTitle className="font-display text-xl">{t(mode === "group" ? "Buy together" : mode === "sample" ? "Request a crop sample" : "Your purchase offer")}</DialogTitle><DialogDescription>{t(l.crop)} · {t(money(l.price))}/{t(l.unit)} · {t(remaining)} {t(l.unit)}</DialogDescription></div></div></DialogHeader><form onSubmit={submit} className="space-y-3">
       {mode === "group" ? <GroupFields role="buyer" me={me} members={members} setMembers={setMembers} unit={l.unit} /> : <label className="block text-xs font-medium">{t(mode === "sample" ? "Sample quantity" : "Quantity to buy")}{t("(")}{t(l.unit)}{t(")")}<input required type="number" min="0.01" max={remaining} step="any" aria-label={t(`${mode === "sample" ? "Sample quantity" : "Quantity to buy"} for ${l.crop}`)} value={qty} onChange={(e) => setQty(e.target.value)} className={`${field} mt-1`} placeholder={t(mode === "sample" ? "e.g. 1" : "e.g. 20")} /></label>}
       {mode !== "sample" ? <><label className="block text-xs font-medium">{t("Your offer (৳/")}{t(l.unit)}{t(")")}<input required type="number" min="0.01" step="any" aria-label={t(`Offer price for ${l.crop}`)} value={price} onChange={(e) => setPrice(e.target.value)} className={`${field} mt-1`} /></label><p className="flex justify-between text-sm"><span>{t("Total offer")}</span><b>{t(money((mode === "group" ? members.reduce((s, m) => s + m.qty, 0) : Number(qty)) * Number(price)))}</b></p></> : <label className="block text-xs font-medium">{t("Note to farmer")}<textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("Quality, size or variety to check…")} className={`${field} mt-1`} rows={2} /></label>}
       {error && <p role="alert" className="text-xs text-destructive">{t(error)}</p>}<Button type="submit" className="w-full" size="sm">{t(mode === "sample" ? "Send sample request" : "Send offer to farmer")}</Button>
-    </form>}
+    </form></DialogContent></Dialog>
     {notice && <p role="status" className="text-xs font-medium text-primary">{t(notice)}</p>}
   </div>;
 }

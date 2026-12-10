@@ -1470,5 +1470,33 @@
  [
   "Log in or sign up to start trading",
   "কেনাবেচা শুরু করতে লগ ইন বা সাইন আপ করুন"
+ ],
+ [
+  "Farmer, buyer and driver chat",
+  "কৃষক, ক্রেতা ও চালকের আলাপ"
+ ],
+ [
+  "Voice language",
+  "ভয়েস ভাষা"
+ ],
+ [
+  "Listening…",
+  "শুনছি…"
+ ],
+ [
+  "Speak a message",
+  "বলে বার্তা পাঠান"
+ ],
+ [
+  "Stop voice message",
+  "ভয়েস বন্ধ করুন"
+ ],
+ [
+  "Voice typing is not supported in this browser. Try Chrome.",
+  "এই ব্রাউজারে ভয়েস চলে না। Chrome ব্যবহার করুন।"
+ ],
+ [
+  "Couldn't hear you. Allow the microphone and try again.",
+  "শোনা যায়নি। মাইক্রোফোন চালু করে আবার চেষ্টা করুন।"
  ]
 ]
