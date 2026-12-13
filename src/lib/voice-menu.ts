@@ -6,30 +6,13 @@ export type VoiceService = {
   spoken: string;
   needsDistrict?: boolean;
   needsId?: boolean;
+  destination?: '/price-advisor' | '/crop-recommendations';
 };
 
 export const voiceMenus: Record<Role, VoiceService[]> = {
   farmer: [
-    { id: 1, label: "ফসলের বর্তমান বাজারদার", spoken: "আপনার ফসলের বর্তমান বাজার জানতে এক চাপুন" },
-    {
-      id: 2,
-      label: "ড্রাইভার এখন কোথায়",
-      spoken: "ড্রাইভার এখন কোথায় আছে, তা জানতে দুই চাপুন",
-      needsDistrict: true,
-      needsId: true,
-    },
-    {
-      id: 3,
-      label: "গত বছরের ফসল বিশ্লেষণ",
-      spoken: "আপনার জমিতে আগের বছর কোন ফসল ভালো হয়েছে, আমাদের এআই বিশ্লেষণে জানতে তিন চাপুন",
-      needsDistrict: true,
-    },
-    {
-      id: 4,
-      label: "ক্রেতার ক্রয় প্রস্তাব",
-      spoken: "আপনার ফসলের ক্রয় প্রস্তাব জানতে চার চাপুন",
-    },
-    { id: 5, label: "নমুনার অনুরোধ", spoken: "ক্রেতার নমুনার অনুরোধ জানতে পাঁচ চাপুন" },
+    { id: 1, label: "ফসলের মূল্য পূর্বাভাস", spoken: "আপনার ফসলের ভবিষ্যৎ মূল্য জানতে এক বলুন বা চাপুন", destination: '/price-advisor' },
+    { id: 2, label: "আগামী মাসের ফসলের সুপারিশ", spoken: "ফসলের সুপারিশ ও মডেলের আবহাওয়ার তথ্য দেখতে দুই বলুন বা চাপুন", destination: '/crop-recommendations' },
   ],
   buyer: [
     { id: 1, label: "ফসলের বর্তমান বাজারদার", spoken: "ফসলের বর্তমান বাজারদার জানতে এক চাপুন" },
@@ -58,6 +41,7 @@ export const voiceMenus: Record<Role, VoiceService[]> = {
 };
 
 const spokenNumbers: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5,
   "1": 1,
   "১": 1,
   এক: 1,

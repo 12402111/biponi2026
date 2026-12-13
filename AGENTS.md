@@ -36,3 +36,5 @@ use the editor.
 - Keep crop analytics pure in src/lib/crop-analysis.ts, separate mass units from item counts, and never present demo yield as measured soil suitability.
 - Use bundled geoBoundaries district/local polygons and Bangladesh Geocode names for the map; union/village filters are names only because no verified boundaries are supplied.
 - Crop map satellite view uses keyless Esri World Imagery via Leaflet in src/components/satellite-map.tsx; markers convert SVG centers to lat/lng with an approximate linear fit.
+- Keep price forecast fetching and query options in src/hooks/use-price-forecast.ts; percentage calculations and schema validation stay in browser-safe src/lib/price-forecast.ts so local-price rules are testable.
+- Serve owner-provided model exports from public/data and do not invent predictions or rankings absent from them; these pages show saved outputs, not live model inference.

@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { getVoiceService, parseVoiceChoice, voiceMenus } from "../lib/voice-menu";
 
 describe("Bangla voice assistant menus", () => {
-  it("gives each role exactly five numbered services", () => {
-    for (const menu of Object.values(voiceMenus)) {
+  it("keeps buyer and driver menus unchanged with five services", () => {
+    for (const menu of [voiceMenus.buyer, voiceMenus.driver]) {
       expect(menu).toHaveLength(5);
       expect(menu.map((service) => service.id)).toEqual([1, 2, 3, 4, 5]);
     }
@@ -16,14 +16,19 @@ describe("Bangla voice assistant menus", () => {
     expect(parseVoiceChoice("৫ চাপুন")).toBe(5);
     expect(parseVoiceChoice("ছয়")).toBeNull();
   });
-  it("keeps farmer crop analysis as option three, not a buyer option", () => {
-    expect(getVoiceService("farmer", 3)?.label).toBe("গত বছরের ফসল বিশ্লেষণ");
+  it("gives farmers only the two model-powered destinations", () => {
+    expect(voiceMenus.farmer).toHaveLength(2);
+    expect(getVoiceService('farmer', 1)?.destination).toBe('/price-advisor');
+    expect(getVoiceService('farmer', 2)?.destination).toBe('/crop-recommendations');
+    expect(getVoiceService('farmer', 3)).toBeUndefined();
     expect(getVoiceService("buyer", 3)?.label).toBe("পছন্দের ফসল খুঁজুন");
   });
-  it("asks district and ID for driver location, but only district for crop analysis", () => {
-    expect(getVoiceService("farmer", 2)).toMatchObject({ needsDistrict: true, needsId: true });
-    expect(getVoiceService("farmer", 3)).toMatchObject({ needsDistrict: true });
-    expect(getVoiceService("farmer", 3)?.needsId).toBeUndefined();
-    expect(getVoiceService("farmer", 1)?.needsDistrict).toBeUndefined();
+  it("opens farmer advisors without old demo questions and preserves buyer location questions", () => {
+    expect(getVoiceService('farmer', 2)?.needsDistrict).toBeUndefined();
+    expect(getVoiceService('buyer', 2)).toMatchObject({ needsDistrict: true, needsId: true });
+  });
+  it('understands English spoken choices', () => {
+    expect(parseVoiceChoice('option one')).toBe(1);
+    expect(parseVoiceChoice('two please')).toBe(2);
   });
 });

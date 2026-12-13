@@ -1,5 +1,6 @@
 import { assistantGreeting, chooseClearVoice, clearSpeechSettings } from "../lib/assistant-speech";
 import { useLanguage, LanguageSelect } from './language-context';
+import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Mic, RotateCcw, Send, Square, Volume2, X } from "lucide-react";
 import { Button } from "./ui/button";
@@ -52,6 +53,7 @@ function FarmerAvatar({ large = false }: { large?: boolean }) {
 
 export function VoiceAssistant({ role }: { role: Role }) {
   const { t, language } = useLanguage();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [stage, setStage] = useState<Stage>("menu");
   const [selected, setSelected] = useState<VoiceService | null>(null);
@@ -132,13 +134,19 @@ export function VoiceAssistant({ role }: { role: Role }) {
   function choose(choice: number) {
     const service = getVoiceService(role, choice);
     if (!service) {
-      const text = "দুঃখিত, নম্বরটি বুঝতে পারিনি। এক, দুই, তিন, চার বা পাঁচ বলুন।";
+      const text = role === 'farmer' ? (language === 'bn' ? 'দুঃখিত, এক বা দুই বলুন।' : 'Sorry, please say one or two.') : "দুঃখিত, নম্বরটি বুঝতে পারিনি। এক, দুই, তিন, চার বা পাঁচ বলুন।";
       setError(text);
       setMessage(text);
       speak(text);
       return;
     }
     stopListening();
+    if (service.destination) {
+      window.speechSynthesis?.cancel();
+      setOpen(false);
+      void navigate({ to: service.destination });
+      return;
+    }
     setSelected(service);
     setAnswer("");
     setError("");
@@ -189,7 +197,7 @@ export function VoiceAssistant({ role }: { role: Role }) {
     if (stage === "menu") {
       const choice = parseVoiceChoice(text);
       if (choice === null) {
-        const reply = "দুঃখিত, নম্বরটি বুঝতে পারিনি। এক থেকে পাঁচ-এর মধ্যে একটি নম্বর বলুন।";
+        const reply = role === 'farmer' ? (language === 'bn' ? 'দুঃখিত, এক বা দুই বলুন।' : 'Sorry, please say one or two.') : "দুঃখিত, নম্বরটি বুঝতে পারিনি। এক থেকে পাঁচ-এর মধ্যে একটি নম্বর বলুন।";
         setError(reply);
         setMessage(reply);
         speak(reply);
@@ -261,7 +269,7 @@ export function VoiceAssistant({ role }: { role: Role }) {
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-xl font-semibold">{t("সহচরী বার্তালাপ")}</h2>
           <p className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Volume2 className="size-3.5" />{t("বাংলায় বলুন · ")}{roleNames[role]}{t("সেবা ")}</p>
+            <Volume2 className="size-3.5" />{language === 'bn' ? 'বাংলায় বলুন · ' : 'Speak in English · '}{t(roleNames[role])} {t("সেবা ")}</p>
         </div>
         <Button
           variant="ghost"

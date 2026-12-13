@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CropMapRouteImport } from './routes/crop-map'
+import { Route as CropRecommendationsRouteImport } from './routes/crop-recommendations'
+import { Route as PriceAdvisorRouteImport } from './routes/price-advisor'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,31 +24,50 @@ const CropMapRoute = CropMapRouteImport.update({
   path: '/crop-map',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CropRecommendationsRoute = CropRecommendationsRouteImport.update({
+  id: '/crop-recommendations',
+  path: '/crop-recommendations',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PriceAdvisorRoute = PriceAdvisorRouteImport.update({
+  id: '/price-advisor',
+  path: '/price-advisor',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/crop-map': typeof CropMapRoute
+  '/crop-recommendations': typeof CropRecommendationsRoute
+  '/price-advisor': typeof PriceAdvisorRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/crop-map': typeof CropMapRoute
+  '/crop-recommendations': typeof CropRecommendationsRoute
+  '/price-advisor': typeof PriceAdvisorRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/crop-map': typeof CropMapRoute
+  '/crop-recommendations': typeof CropRecommendationsRoute
+  '/price-advisor': typeof PriceAdvisorRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/crop-map'
+  fullPaths: '/' | '/crop-map' | '/crop-recommendations' | '/price-advisor'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/crop-map'
-  id: '__root__' | '/' | '/crop-map'
+  to: '/' | '/crop-map' | '/crop-recommendations' | '/price-advisor'
+  id:
+    '__root__' | '/' | '/crop-map' | '/crop-recommendations' | '/price-advisor'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CropMapRoute: typeof CropMapRoute
+  CropRecommendationsRoute: typeof CropRecommendationsRoute
+  PriceAdvisorRoute: typeof PriceAdvisorRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -65,12 +86,28 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CropMapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/crop-recommendations': {
+      id: '/crop-recommendations'
+      path: '/crop-recommendations'
+      fullPath: '/crop-recommendations'
+      preLoaderRoute: typeof CropRecommendationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/price-advisor': {
+      id: '/price-advisor'
+      path: '/price-advisor'
+      fullPath: '/price-advisor'
+      preLoaderRoute: typeof PriceAdvisorRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CropMapRoute: CropMapRoute,
+  CropRecommendationsRoute: CropRecommendationsRoute,
+  PriceAdvisorRoute: PriceAdvisorRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

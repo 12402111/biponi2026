@@ -1,7 +1,7 @@
 import { useLanguage, LanguageSelect } from '../components/language-context';
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
-import { ArrowRight, Check, FlaskConical, Leaf, MapPin, Package, Search, ShoppingBasket, Sprout, Tractor, Truck, Users, Wheat } from "lucide-react";
+import { ArrowRight, Check, FlaskConical, Leaf, MapPin, Package, Search, ShoppingBasket, Sprout, Tractor, TrendingUp as TrendingUpIcon, Truck, Users, Wheat } from "lucide-react";
 import { useMarket } from "../components/market-context";
 import { Button } from "../components/ui/button";
 import { ApprovalButtons, CropCard, GroupFields, PostCrop, Status, Thread, field, money, type UpdateFn } from "../components/market-ui";
@@ -37,6 +37,7 @@ function Index() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <a href="/" className="flex items-center gap-2.5 text-primary" aria-label={t("Biponi home")}><span className="flex size-10 items-center justify-center rounded-md bg-primary text-primary-foreground"><Sprout className="size-6" /></span><span className="font-display text-3xl font-bold">{t("Biponi")}<span className="ml-1 text-accent-foreground">{t(".")}</span></span></a>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {role === 'farmer' && <Button variant="outline" asChild><Link to="/price-advisor"><TrendingUpIcon />{language === 'bn' ? 'মূল্য পরামর্শ' : 'Price Advisor'}</Link></Button>}
           {role !== "driver" && <Button variant="outline" asChild><Link to="/crop-map"><img src={seedlingIcon.url} alt="" className="size-6 shrink-0 object-contain" />{t("ফসল মানচিত্র")}</Link></Button>}
           <LanguageSelect /><label className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-2 text-xs font-medium"><input type="checkbox" checked={demoMode} onChange={(e) => setDemoMode(e.target.checked)} className="accent-primary" />{t("Judge demo mode")}</label>{!demoMode && userId && <Button variant="outline" size="sm" onClick={signOut}>{t("Log out")}</Button>}
           {demoMode && <><label className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-2 text-sm">{role === "farmer" ? <img src={tractorIcon.url} alt="" className="size-6 shrink-0 object-contain" /> : <Icon className="size-4 text-primary" />}<select aria-label={t("Choose your role")} value={role} onChange={(e) => { const value = e.target.value as Role; setRole(value); setIdentity(roleInfo[value].id); }} className="min-w-0 bg-transparent font-medium outline-none">{Object.entries(roleInfo).map(([value, info]) => <option key={value} value={value}>{t(info.label)}</option>)}</select></label>

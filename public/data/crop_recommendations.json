@@ -1,0 +1,167 @@
+{
+ "generated": "2026-12-13",
+ "plant_month": 12,
+ "method": "district-trained yield model (2022 data), upazila weather from NASA POWER; not validated at upazila level",
+ "area_unit_assumed": "acre",
+ "model_quality": [
+  {
+   "model": "crop-median baseline",
+   "median % error": 21.8,
+   "within 25%": 56.0
+  },
+  {
+   "model": "boosted trees",
+   "median % error": 21.7,
+   "within 25%": 56.0
+  }
+ ],
+ "range_coverage_80pct": 0.64,
+ "costs_are_placeholders": true,
+ "prices_provided": false,
+ "upazilas": {
+  "Bogura Sadar": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 4.3,
+    "coldest_night_c": 9.4,
+    "hottest_day_c": 24.5
+   }
+  },
+  "Sherpur": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 8.2,
+    "coldest_night_c": 9.6,
+    "hottest_day_c": 25.1
+   }
+  },
+  "Shibganj": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 3.9,
+    "coldest_night_c": 9.6,
+    "hottest_day_c": 24.1
+   }
+  },
+  "Kahaloo": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 5.7,
+    "coldest_night_c": 9.5,
+    "hottest_day_c": 25.2
+   }
+  },
+  "Dupchanchia": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 3.6,
+    "coldest_night_c": 9.5,
+    "hottest_day_c": 25.2
+   }
+  },
+  "Adamdighi": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 2.5,
+    "coldest_night_c": 9.2,
+    "hottest_day_c": 25.0
+   }
+  },
+  "Nandigram": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 3.4,
+    "coldest_night_c": 9.7,
+    "hottest_day_c": 25.1
+   }
+  },
+  "Sonatala": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 7.1,
+    "coldest_night_c": 10.1,
+    "hottest_day_c": 24.9
+   }
+  },
+  "Dhunat": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 9.1,
+    "coldest_night_c": 9.7,
+    "hottest_day_c": 24.9
+   }
+  },
+  "Gabtali": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 4.3,
+    "coldest_night_c": 9.4,
+    "hottest_day_c": 24.5
+   }
+  },
+  "Sariakandi": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 8.2,
+    "coldest_night_c": 12.2,
+    "hottest_day_c": 24.0
+   }
+  },
+  "Shajahanpur": {
+   "recommended": [],
+   "needs_price": [
+    "Maize 2",
+    "Wheat"
+   ],
+   "next_14_days": {
+    "rain_mm_next_14d": 5.9,
+    "coldest_night_c": 9.4,
+    "hottest_day_c": 24.9
+   }
+  }
+ }
+}
