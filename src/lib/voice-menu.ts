@@ -12,7 +12,7 @@ export type VoiceService = {
 export const voiceMenus: Record<Role, VoiceService[]> = {
   farmer: [
     { id: 1, label: "ফসলের মূল্য পূর্বাভাস", spoken: "আপনার ফসলের ভবিষ্যৎ মূল্য জানতে এক বলুন বা চাপুন", destination: '/price-advisor' },
-    { id: 2, label: "আগামী মাসের ফসলের সুপারিশ", spoken: "ফসলের সুপারিশ ও মডেলের আবহাওয়ার তথ্য দেখতে দুই বলুন বা চাপুন", destination: '/crop-recommendations' },
+    { id: 2, label: "সেরা ফসলের সুপারিশ", spoken: "আপনার এলাকার সেরা ফসল জানতে দুই বলুন বা চাপুন", destination: '/crop-recommendations' },
   ],
   buyer: [
     { id: 1, label: "ফসলের বর্তমান বাজারদার", spoken: "ফসলের বর্তমান বাজারদার জানতে এক চাপুন" },

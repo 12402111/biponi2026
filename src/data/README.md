@@ -11,4 +11,4 @@
 
 - `public/data/price_forecasts.json` is an unchanged copy of the synced `public/price_forecasts (1).json`: 206 rows across eight crops. The Price Advisor fetches this canonical path; replace it with a fresh export to update forecasts. Displayed ranges use the exported percentages and the optional local price, not a new model run.
 - Markets, sources, signals and reference dates are retained from the export. Chickpea is an AgriPriceBD national ensemble forecast in this file, not an RTFP regional crop. Paddy has no Market Average row; wheat and lentils do.
-- `public/data/crop_recommendations.json` is the owner's uploaded December planting export, covering 12 Bogura upazilas. All `recommended` arrays are empty; candidate crops require prices. Weather is a saved snapshot, not live weather. Costs are placeholders, and district-trained yields are not validated at upazila level. The UI does not fabricate rankings or infer soil suitability.
+- `public/data/district_yields.json` (district crop yields, planting months, temperature limits) and `public/data/upazilas.json` (upazila coordinates) power Best Crop Recommendations; weather is live from Open-Meteo.

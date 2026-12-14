@@ -1,40 +1,67 @@
+import { useQuery } from '@tanstack/react-query';
 import { createFileRoute, Link, useRouter } from '@tanstack/react-router';
-import { ArrowLeft, CloudSun, Droplets, Sprout, Thermometer } from 'lucide-react';
+import { ArrowLeft, Sprout } from 'lucide-react';
+import { useState } from 'react';
 import { LanguageSelect, useLanguage } from '../components/language-context';
 import { Button } from '../components/ui/button';
 import { recommendationOptions, useCropRecommendations } from '../hooks/use-crop-recommendations';
+import { priceForecastOptions } from '../hooks/use-price-forecast';
+import { predictedPrice, profits, rankCrops } from '../lib/best-crops';
 
 export const Route = createFileRoute('/crop-recommendations')({
-  validateSearch: (s: Record<string, unknown>): { upazila?: string } => typeof s['upazila'] === 'string' ? { upazila: s['upazila'] } : {},
   loader: ({ context }) => context.queryClient.ensureQueryData(recommendationOptions()),
-  head: () => ({ meta: [
-    { title: 'Biponi — Crop Recommendations' }, { name: 'description', content: 'Explore supplied crop model outputs and upazila weather for Bogura.' },
-    { property: 'og:title', content: 'Biponi — Crop Recommendations' }, { property: 'og:description', content: 'Seasonal crop planning and weather context, with model limitations clearly shown.' },
-    { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary' },
-  ] }),
-  errorComponent: () => <RecommendationError />, notFoundComponent: () => <RecommendationError />,
-  component: CropRecommendations,
+  head: () => ({ meta: [{ title: 'Biponi — Best Crop Recommendations' }, { name: 'description', content: 'Best crops for your upazila and month, with weather and profit.' }, { property: 'og:title', content: 'Biponi — Best Crop Recommendations' }, { property: 'og:description', content: 'Best crops, 14-day weather and simple profit estimates.' }] }),
+  errorComponent: () => <Err />, notFoundComponent: () => <Err />, component: Page,
 });
-function RecommendationError() {
-  const { language } = useLanguage(); const router = useRouter();
-  return <div className="space-y-4 p-8 text-center"><h1>{language === 'bn' ? 'ফসলের তথ্য এখন পাওয়া যাচ্ছে না।' : 'Crop information is unavailable right now.'}</h1><Button onClick={() => void router.invalidate()}>{language === 'bn' ? 'আবার চেষ্টা করুন' : 'Try again'}</Button><Button asChild variant="outline"><Link to="/">{language === 'bn' ? 'বাজারে ফিরুন' : 'Back to marketplace'}</Link></Button></div>;
-}
-function CropRecommendations() {
-  const { language, t } = useLanguage();
-  const text = (en: string, bn: string) => language === 'bn' ? bn : en;
-  const data = useCropRecommendations(); const { upazila } = Route.useSearch(); const navigate = Route.useNavigate();
-  const areas = Object.keys(data.upazilas); const selected = upazila && data.upazilas[upazila] ? upazila : areas[0];
-  const area = selected ? data.upazilas[selected] : undefined;
-  const month = new Intl.DateTimeFormat(language === 'bn' ? 'bn-BD' : 'en', { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, data.plant_month - 1, 1)));
-  return <div className="min-h-screen bg-background"><header className="border-b bg-card"><div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-4"><Button variant="ghost" asChild><Link to="/"><ArrowLeft />{text('Marketplace', 'বাজার')}</Link></Button><LanguageSelect /></div></header>
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:py-12"><p className="flex items-center gap-2 text-sm font-semibold text-primary"><Sprout className="size-5" />{text('BIPONI · CROP PLANNING', 'বিপণি · ফসল পরিকল্পনা')}</p><h1 className="font-display text-3xl font-bold">{text('Crop recommendations', 'ফসলের সুপারিশ')}</h1><p className="text-muted-foreground">{text('Your supplied model covers December planting in 12 Bogura upazilas. It is not a rolling forecast for every upcoming month.', 'আপনার মডেলে বগুড়ার ১২টি উপজেলার ডিসেম্বরের চাষের তথ্য রয়েছে। এটি প্রতি আগামী মাসের চলমান পূর্বাভাস নয়।')}</p>
-      <section className="space-y-5 rounded-xl border bg-card p-5 sm:p-6"><div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-semibold">{text('Planting month', 'চাষের মাস')}: {month}</h2><span className="text-xs text-muted-foreground">{text('Generated', 'তৈরির তারিখ')}: {t(data.generated)}</span></div><label className="block max-w-md space-y-2 text-sm font-medium"><span>{text('Upazila', 'উপজেলা')}</span><select aria-label={text('Upazila', 'উপজেলা')} className="w-full rounded-md border bg-background p-3" value={selected ?? ''} onChange={e => void navigate({ search: { upazila: e.target.value }, replace: true })}>{areas.map(name => <option key={name} value={name}>{t(name)}</option>)}</select></label>
-        {area ? <><h3 className="flex items-center gap-2 font-medium"><CloudSun className="size-5 text-primary" />{text('Model’s 14-day weather snapshot', 'মডেলের ১৪ দিনের আবহাওয়ার তথ্য')}</h3><div className="grid gap-3 sm:grid-cols-3">{[
-          [text('Rainfall', 'বৃষ্টিপাত'), `${t(area.next_14_days.rain_mm_next_14d)} ${text('mm', 'মিমি')}`, Droplets],
-          [text('Coldest night', 'সবচেয়ে ঠান্ডা রাত'), `${t(area.next_14_days.coldest_night_c)} °C`, Thermometer],
-          [text('Hottest day', 'সবচেয়ে গরম দিন'), `${t(area.next_14_days.hottest_day_c)} °C`, Thermometer],
-        ].map(([title, value, Icon]) => { const WeatherIcon = Icon as typeof Droplets; return <div key={String(title)} className="rounded-lg bg-secondary/40 p-4"><WeatherIcon className="mb-2 size-5 text-primary" /><p className="text-xs text-muted-foreground">{String(title)}</p><p className="mt-1 text-2xl font-semibold">{String(value)}</p></div>; })}</div>
-          <div className="rounded-lg border bg-muted/40 p-5"><h3 className="font-semibold">{text('No ranked recommendations in this export', 'এই ফাইলে ক্রমানুসারে ফসলের সুপারিশ নেই')}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{text('The model is waiting for crop prices before it can rank profitability. The following are candidates, not confirmed best crops:', 'লাভের ভিত্তিতে সাজানোর জন্য মডেলের ফসলের দাম প্রয়োজন। নিচেরগুলো সম্ভাব্য ফসল, নিশ্চিত সেরা ফসল নয়:')}</p><div className="mt-3 flex flex-wrap gap-2">{area.needs_price.map(c => <span key={c} className="rounded-full border bg-background px-3 py-1 text-sm">{c === 'Maize 2' ? text('Maize 2', 'ভুট্টা ২') : c === 'Wheat' ? text('Wheat', 'গম') : t(c)}</span>)}</div></div></> : <p>{text('No upazila data is available yet.', 'এখনও উপজেলার তথ্য নেই।')}</p>}
-      </section><p className="rounded-lg border p-4 text-xs leading-relaxed text-muted-foreground">{text('Trained on 2022 district yield data with NASA POWER weather. Not validated at upazila level. Costs are placeholders and crop prices were not supplied. This is a saved model output, not live weather or a new model prediction.', '২০২২ সালের জেলার ফলন ও NASA POWER আবহাওয়ার তথ্য ব্যবহার করা হয়েছে। উপজেলা পর্যায়ে যাচাই করা হয়নি। খরচের তথ্য নমুনা, ফসলের দাম দেওয়া হয়নি। এটি সংরক্ষিত মডেলের ফলাফল, সরাসরি আবহাওয়া বা নতুন পূর্বাভাস নয়।')}</p><Button asChild><Link to="/price-advisor">{text('Open Price Advisor', 'মূল্য পরামর্শ দেখুন')}</Link></Button>
+function Err() { const r = useRouter(); return <div className="space-y-4 p-8 text-center"><h1>Crop information is unavailable right now.</h1><Button onClick={() => void r.invalidate()}>Try again</Button></div>; }
+const months = Array.from({ length: 12 }, (_, i) => i + 1);
+const colors = ['bg-emerald-500', 'bg-amber-500', 'bg-sky-500', 'bg-fuchsia-500', 'bg-lime-600', 'bg-rose-500'];
+const sel = 'w-full rounded-xl border-2 bg-background p-4 text-lg';
+function Page() {
+  const { language } = useLanguage(); const T = (en: string, bn: string) => language === 'bn' ? bn : en;
+  const loc = language === 'bn' ? 'bn-BD' : 'en';
+  const mName = (m: number) => new Intl.DateTimeFormat(loc, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, m - 1, 1)));
+  const data = useCropRecommendations();
+  const [district, setDistrict] = useState(''); const [upa, setUpa] = useState(''); const [pick, setPick] = useState(0);
+  const [page, setPage] = useState(0); const [crop, setCrop] = useState('');
+  const [f, setF] = useState({ bigha: '', spend: '', price: '', date: '' });
+  const month = pick || new Date().getMonth() + 1;
+  const upas = data.upazilas.filter(u => u.district === district);
+  const u = upas.find(x => x.name_en === upa);
+  const ranked = district ? rankCrops(data.districts[district]?.crops ?? {}, month) : [];
+  const info = ranked.find(c => c.name === crop);
+  const weather = useQuery({ enabled: !!u && !!crop, queryKey: ['meteo', u?.lat, u?.lon], staleTime: 3600_000, queryFn: async () => {
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${u!.lat}&longitude=${u!.lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&forecast_days=14&timezone=auto`);
+    if (!r.ok) throw new Error('weather'); return (await r.json()).daily as { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; precipitation_sum: number[] };
+  } });
+  const prices = useQuery(priceForecastOptions());
+  const w = weather.data; const minT = w ? Math.min(...w.temperature_2m_min) : 0; const maxT = w ? Math.max(...w.temperature_2m_max) : 0;
+  const risky = info && w && (minT < info.crop_min_temp_c || maxT > info.crop_max_temp_c);
+  const n = (s: string) => Number(s.replace(/[০-৯]/g, c => String('০১২৩৪৫৬৭৮৯'.indexOf(c))));
+  const ready = info && n(f.bigha) > 0 && f.spend !== '' && n(f.price) > 0 && f.date;
+  const pp = ready ? predictedPrice(crop, n(f.price), prices.data ?? []) : null;
+  const num = (x: number) => x.toLocaleString(loc, { maximumFractionDigits: 1 });
+  return <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-amber-50">
+    <header className="border-b bg-card"><div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-4"><Button variant="ghost" asChild><Link to="/"><ArrowLeft />{T('Marketplace', 'বাজার')}</Link></Button><LanguageSelect /></div></header>
+    <main className="mx-auto max-w-3xl space-y-8 px-4 py-8">
+      <h1 className="flex items-center gap-2 font-display text-3xl font-bold text-emerald-800"><Sprout className="size-8" />{T('Best crop recommendations', 'সেরা ফসলের সুপারিশ')}</h1>
+      <section className="space-y-4 rounded-2xl border-2 border-emerald-300 bg-card p-5"><h2 className="text-xl font-semibold">1. {T('Your location', 'আপনার এলাকা')}</h2>
+        <select aria-label={T('District', 'জেলা')} className={sel} value={district} onChange={e => { setDistrict(e.target.value); setUpa(''); setCrop(''); setPage(0); }}><option value="">{T('Choose district', 'জেলা বাছুন')}</option>{Object.keys(data.districts).sort().map(d => <option key={d} value={d}>{d}</option>)}</select>
+        <select aria-label={T('Upazila', 'উপজেলা')} className={sel} disabled={!district} value={upa} onChange={e => setUpa(e.target.value)}><option value="">{T('Choose upazila', 'উপজেলা বাছুন')}</option>{upas.map(x => <option key={x.name_en} value={x.name_en}>{x.name_en} — {x.name_bn}</option>)}</select></section>
+      <section className="space-y-4 rounded-2xl border-2 border-sky-300 bg-card p-5"><h2 className="text-xl font-semibold">2. {T('Month (optional)', 'মাস (ঐচ্ছিক)')}</h2>
+        <select aria-label={T('Month', 'মাস')} className={sel} value={pick} onChange={e => { setPick(Number(e.target.value)); setPage(0); setCrop(''); }}><option value={0}>{T('Today (auto)', 'আজ (স্বয়ংক্রিয়)')} — {mName(new Date().getMonth() + 1)}</option>{months.map(m => <option key={m} value={m}>{mName(m)}</option>)}</select></section>
+      {district && upa && <section className="space-y-4"><h2 className="text-xl font-semibold">3. {T('Best crops', 'সেরা ফসল')} — {mName(month)}</h2>
+        <div className="grid gap-4 sm:grid-cols-3">{ranked.slice(page * 3, page * 3 + 3).map((c, i) => <button key={c.name} onClick={() => setCrop(c.name)} className={`${colors[(page * 3 + i) % colors.length]} rounded-2xl p-5 text-left text-white shadow-lg ring-offset-2 ${crop === c.name ? 'ring-4 ring-emerald-900' : ''}`}>
+          <p className="text-2xl font-bold">{c.name}</p><p className="mt-2 text-lg">{num(c.yield_kg_per_decimal.mid)} {T('kg / decimal', 'কেজি / শতক')}</p><p>{T('Plant', 'রোপণ')}: {c.planting_months.map(mName).join(', ')}</p>{c.offMonth && <span className="mt-2 inline-block rounded-full bg-orange-600 px-3 py-1 text-sm font-semibold">{T('Off-month', 'মৌসুম নয়')}</span>}</button>)}</div>
+        <div className="flex gap-3"><Button size="lg" variant="outline" disabled={page === 0} onClick={() => setPage(page - 1)}>{T('Back', 'পেছনে')}</Button><Button size="lg" disabled={(page + 1) * 3 >= ranked.length} onClick={() => setPage(page + 1)}>{T('Next 3', 'পরের ৩টি')}</Button></div></section>}
+      {info && <section className="space-y-4 rounded-2xl border-2 bg-card p-5"><h2 className="text-xl font-semibold">4. {T('14-day weather', '১৪ দিনের আবহাওয়া')} — {crop}</h2>
+        {weather.isPending ? <p>{T('Loading weather…', 'আবহাওয়া আসছে…')}</p> : !w ? <p className="text-red-700">{T('Weather is unavailable right now.', 'এখন আবহাওয়া পাওয়া যাচ্ছে না।')}</p> : <>
+          <p className={`rounded-xl p-4 text-lg font-semibold text-white ${risky ? 'bg-red-600' : 'bg-emerald-600'}`}>{risky ? T(`Warning: temperature ${num(minT)}–${num(maxT)} °C is outside this crop's safe ${info.crop_min_temp_c}–${info.crop_max_temp_c} °C`, `সতর্কতা: তাপমাত্রা ${num(minT)}–${num(maxT)} °C, এই ফসলের নিরাপদ সীমা ${num(info.crop_min_temp_c)}–${num(info.crop_max_temp_c)} °C`) : T('Safe: weather fits this crop', 'নিরাপদ: আবহাওয়া এই ফসলের উপযোগী')}</p>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{w.time.map((d, i) => <div key={d} className="rounded-xl bg-gradient-to-br from-sky-100 to-amber-100 p-3"><p className="text-sm font-semibold">{new Date(d).toLocaleDateString(loc, { day: 'numeric', month: 'short' })}</p><p className="text-red-600">↑ {num(w.temperature_2m_max[i] ?? 0)}°</p><p className="text-sky-700">↓ {num(w.temperature_2m_min[i] ?? 0)}°</p><p>💧 {num(w.precipitation_sum[i] ?? 0)} {T('mm', 'মিমি')}</p></div>)}</div></>}</section>}
+      {info && <section className="space-y-4 rounded-2xl border-2 border-amber-300 bg-card p-5"><h2 className="text-xl font-semibold">5. {T('Profit', 'লাভ')}</h2>
+        {([['bigha', T('a) Total land (bigha)', 'ক) মোট জমি (বিঘা)'), 'number'], ['spend', T('b) Total spending: fertilizer + workers + irrigation (Taka)', 'খ) মোট খরচ: সার + শ্রমিক + সেচ (টাকা)'), 'number'], ['price', T("c) Today's market price (Taka per kg)", 'গ) আজকের বাজারদর (টাকা প্রতি কেজি)'), 'number'], ['date', T('d) Expected harvest date', 'ঘ) সম্ভাব্য ফসল তোলার তারিখ'), 'date']] as const).map(([k, label, type], i, all) => (i === 0 || f[all[i - 1]![0]]) && <label key={k} className="block space-y-2 text-lg"><span>{label}</span><input type={type} inputMode={type === 'number' ? 'decimal' : undefined} className={sel} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })} /></label>)}
+        {pp && <><p className="text-lg">{T('Predicted price used', 'ব্যবহৃত সম্ভাব্য দাম')}: <b>{num(pp.price)} {T('Tk/kg', 'টাকা/কেজি')}</b></p>{!pp.modelled && <p className="text-sm text-muted-foreground">{T("No price model for this crop, using today's price", 'এই ফসলের দামের মডেল নেই, আজকের দাম ব্যবহার করা হয়েছে')}</p>}
+          <div className="grid gap-3 sm:grid-cols-3">{profits(info.yield_kg_per_decimal, n(f.bigha), n(f.spend), pp.price).map(r => <div key={r.k} className={`rounded-2xl p-5 text-white ${r.profit < 0 ? 'bg-red-600' : r.k === 'low' ? 'bg-amber-500' : r.k === 'mid' ? 'bg-emerald-600' : 'bg-sky-600'}`}><p className="font-semibold">{r.k === 'low' ? T('Low', 'কম') : r.k === 'mid' ? T('Mid', 'মাঝারি') : T('High', 'বেশি')}</p><p className="text-2xl font-bold">{num(r.profit)} {T('Tk', 'টাকা')}</p><p className="text-sm">{num(r.kg)} {T('kg harvest', 'কেজি ফলন')}</p></div>)}</div>
+          <p className="text-xs text-muted-foreground">{T('District-level yields; the same for every upazila. 1 bigha = 33 decimals. Estimates, not guarantees.', 'জেলা পর্যায়ের ফলন, সব উপজেলায় একই। ১ বিঘা = ৩৩ শতক। এটি অনুমান, নিশ্চয়তা নয়।')}</p></>}</section>}
     </main></div>;
 }
